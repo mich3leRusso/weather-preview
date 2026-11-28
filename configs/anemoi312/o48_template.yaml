@@ -1,0 +1,90 @@
+defaults:
+- data: zarr
+- dataloader: native_grid
+- diagnostics: evaluation
+- system: example
+- graph: multi_scale
+- model: gnn
+- task: forecaster
+- training: single
+- _self_
+
+# set to true to switch on config validation
+config_validation: True
+
+data:
+   resolution: o48
+
+dataloader:
+  prefetch_factor: 1
+  num_workers:
+    training: 1
+    validation: 1
+    test: 1
+  batch_size:
+    training: 1
+    validation: 1
+    test: 1
+  training:
+    datasets:
+      data:
+        start: 2020-01-01
+        end: 2020-12-31
+  validation:
+    datasets:
+      data:
+        start: 2021-01-01
+        end: 2021-06-30
+  test:
+    datasets:
+      data:
+        start: 2021-07-01
+        end: 2021-12-31
+
+diagnostics:
+  print_memory_summary: True
+  plot:
+    settings:
+      asynchronous: False
+      precip_and_related_fields: [tp]
+    callbacks: []
+  enable_checkpointing: True
+  checkpoint:
+    every_n_minutes:
+      save_frequency: null
+      num_models_saved: 0
+    every_n_train_steps:
+      save_frequency: null
+      num_models_saved: 0
+    every_n_epochs:
+      num_models_saved: 3
+  log:
+    mlflow:
+      enabled: True
+      offline: True
+      authentication: False
+      tracking_uri: '/path/to/anemoi-o48-mlwp/logs/mlflow'
+      experiment_name: 'o48_test'
+      run_name: 'first_run'
+
+system:
+   hardware:
+      accelerator: gpu
+      num_gpus_per_node: 1
+      num_gpus_per_model: 1
+   output:
+      root: /path/to/anemoi-o48-mlwp
+      logs:
+        root: /path/to/anemoi-o48-mlwp/logs
+        mlflow: mlflow
+   input:
+      dataset: /path/to/anemoi-o48-mlwp/era5-o48-2020-2021-6h-v1.zarr
+      graph: /path/to/anemoi-o48-mlwp/graphs/first_graph_o48.pt
+
+model:
+  num_channels: 256
+
+training:
+  max_steps: 10
+  max_epochs: 1
+

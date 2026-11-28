@@ -1,0 +1,20 @@
+checkpoint: '/path/to/anemoi-o48-mlwp/checkpoint/c817f7ef7dc148a9808072a4e61ce80f/inference-last.ckpt'
+lead_time: 48
+write_initial_state: True
+allow_nans: null
+input:
+  dataset: '/path/to/anemoi-o48-mlwp/era5-o48-2020-2021-6h-v1.zarr'
+output:
+  netcdf:
+    post_processors:
+      - accumulate_from_start_of_forecast:
+          accumulations:
+            - tp
+    variables:
+      - 2t
+      - 2d
+      - tp
+      - msl
+      - 10u
+      - 10v
+    path: '/path/to/anemoi-o48-mlwp/output/barra_2021120600_best.nc'

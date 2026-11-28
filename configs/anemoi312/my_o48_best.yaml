@@ -1,0 +1,22 @@
+# Best configuration from the 5-epoch Ray/Optuna search (trial a717233b, val_loss 0.02456),
+# trained longer on the full 2020 training period.
+defaults:
+  - my_o48              # data split, paths etc. from my_o48.yaml
+  - _self_
+
+model:
+  num_channels: 384
+  processor:
+    num_layers: 8
+
+training:
+  optimization:
+    lr: 1.9878e-4
+  max_steps: 6000       # ~4 full epochs over 2020
+  max_epochs: 10
+
+diagnostics:
+  log:
+    mlflow:
+      experiment_name: 'o48_final'
+      run_name: 'best_384ch_8l_lr2e-4'

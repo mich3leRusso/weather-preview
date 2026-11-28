@@ -1,0 +1,60 @@
+# CRPS ensemble fine-tuned from the deterministic best model (c817f7ef...).
+# Same GNN (384 ch, 8 processor layers); noise is concatenated to the latent state before the
+# processor (ensemble/ens_noise.py: IdentityNoiseInjector, starts as an exact copy of the deterministic
+# model). Spatially correlated noise from graphs/noise_L<km>.npz (ensemble/make_noise_matrix.py).
+# Needs PYTHONPATH=/path/to/anemoi-o48-mlwp/ensemble
+# The values below are the starting point of the search (hpo/tune_o48_ens.py). The ensemble of the results
+# was trained by run.sh, which overrides them: 16 noise channels, gain 0.5, lr 4.5e-5, 6000 steps,
+# 2 members per device, frozen encoder (see the ens step in run.sh).
+defaults:
+  - my_o48_best
+  - override training: ensemble
+  - override diagnostics: evaluation_ens
+  - _self_
+
+config_validation: False
+
+model:
+  model:
+    _target_: anemoi.models.models.AnemoiEnsModelEncProcDec
+  condition_on_residual: False
+  noise_injector:
+    _target_: ens_noise.IdentityNoiseInjector
+    noise_std: 1
+    noise_channels_dim: 8
+    noise_mlp_hidden_dim: 32
+    noise_matrix: /path/to/anemoi-o48-mlwp/graphs/noise_L600.npz
+    init_noise_gain: 0.1
+    layer_kernels:
+      Activation:
+        _target_: torch.nn.GELU
+
+training:
+  ensemble_size_per_device: 4
+  transfer_learning: True
+  load_weights_only: True
+  run_id: null
+  fork_run_id: null
+  optimization:
+    lr: 2.0e-5
+  max_steps: 1500
+  max_epochs: 10
+  strategy:
+    _target_: anemoi.training.distributed.strategy.DDPEnsGroupStrategy
+    num_gpus_per_ensemble: 1
+    num_gpus_per_model: 1
+    read_group_size: 1
+
+system:
+  hardware:
+    num_gpus_per_ensemble: 1
+  input:
+    warm_start: /path/to/anemoi-o48-mlwp/checkpoint/ens_init/last.ckpt  # = c817f7ef last.ckpt + zero column for the fcstep input
+
+diagnostics:
+  plot:
+    callbacks: []
+  log:
+    mlflow:
+      experiment_name: 'o48_ens'
+      run_name: 'ens_crps'

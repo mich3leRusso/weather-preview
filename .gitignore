@@ -1,0 +1,31 @@
+# Only what is needed to install and run the pipeline is tracked: code, configs, install scripts, docs.
+# Everything below is input data or is produced by ./run.sh.
+
+# data (see README, "Data")
+*.zarr/
+*.zip
+
+# model weights, logs and run outputs (top-level folders only: configs/anemoi312/system/output/ is a config group)
+/checkpoint/
+/logs/
+/output/
+/ray_results/
+configs/*/outputs/
+graphs/*.pt
+
+# results and figures (./run.sh rebuilds them: ens -> ensemble/eval_ens.json, posttrain -> rl/eval.json and
+# rl/runs/, figures -> plots/**/*.png and plots/slides/ens_storms.npz)
+*.png
+*.npz
+rl/eval.json
+rl/runs/
+ensemble/eval_ens.json
+
+# state written by the scripts
+runs.env
+configs/anemoi312/.repo_root
+
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

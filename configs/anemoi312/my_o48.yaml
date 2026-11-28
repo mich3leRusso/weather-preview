@@ -1,0 +1,29 @@
+defaults:
+  - o48_template        # start from the full template (data, graph, model, paths...)
+  - _self_              # then apply what's below on top of it
+
+training:
+  max_steps: 3000
+  max_epochs: 20
+
+diagnostics:
+  log:
+    mlflow:
+      run_name: "my_o48"
+
+dataloader:
+  training:
+    datasets:
+      data:
+        start: 2020-01-01      
+        end: 2020-12-31
+  validation:
+    datasets:
+      data:
+        start: 2021-01-01      
+        end: 2021-06-30
+  test:
+    datasets:
+      data:
+        start: 2021-07-01      
+        end: 2021-12-31
