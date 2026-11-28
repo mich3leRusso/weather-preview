@@ -133,19 +133,7 @@ settings are already in `my_o48_best.yaml` and in the ensemble options. Notes:
 - The `figures` step draws what the available results allow and says what it skips. Results are kept between
   invocations, so, for example, `STEPS="posttrain figures"` compares new GRPO runs with the last ensemble evaluated.
 
-## Figures
 
-| Script | Output | Needs |
-|---|---|---|
-| `plots/make_posttrain_figure.py` | `plots/rl/posttrain_vs_ensemble.png` | `rl/eval.json`, `ensemble/eval_ens.json` |
-| `plots/make_posttrain_training.py` | `plots/rl/rl_det_grpo.png` | `rl/runs/*/log.json`, `rl/eval.json` |
-| `plots/make_ens_figures.py` | `plots/slides/ens_*.png` | `ensemble/eval_ens.json`, `plots/slides/ens_storms.npz`; `ens_training.png` also needs `ray_results/` and MLflow logs |
-| `plots/dump_ens_storms.py` | `plots/slides/ens_storms.npz` | both checkpoints, data, GPU |
-| `plots/make_slide_figures.py` | `plots/slides/{training,hpo,barra_maps,ida_maps,persistence}.png` | MLflow logs, `ray_results/o48_hpo`, the two forecast NetCDFs, data |
-
-When the scripts are run outside `run.sh` without `DET_CKPT`/`ENS_CKPT`, they fall back to the run ids of the original
-experiment (`c817f7ef…` deterministic, `9e87b029…` ensemble). The training-curve figures find the MLflow metrics of
-the same runs in `logs/mlflow/`.
 
 ## Not included
 
